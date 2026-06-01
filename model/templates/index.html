@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FV Loop Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-a: #f6fbff;
+      --bg-b: #ecfff4;
+      --ink: #1b2a34;
+      --muted: #486070;
+      --accent: #0f9d58;
+      --accent-2: #0a7a43;
+      --warn: #bb1f1f;
+      --card: rgba(255, 255, 255, 0.88);
+      --stroke: rgba(27, 42, 52, 0.12);
+      --shadow: 0 14px 36px rgba(19, 47, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, #b8ecff 0%, transparent 34%),
+        radial-gradient(circle at 84% 78%, #b6f7ca 0%, transparent 36%),
+        linear-gradient(130deg, var(--bg-a), var(--bg-b));
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .panel {
+      width: min(940px, 100%);
+      border: 1px solid var(--stroke);
+      background: var(--card);
+      backdrop-filter: blur(6px);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: reveal 360ms ease-out;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .head {
+      padding: 24px;
+      border-bottom: 1px solid var(--stroke);
+      background: linear-gradient(130deg, rgba(15, 157, 88, 0.08), rgba(18, 151, 171, 0.08));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.3vw, 2rem);
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      border: 1px dashed rgba(27, 42, 52, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+
+    button {
+      margin-top: 12px;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .error {
+      margin-top: 10px;
+      color: var(--warn);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .result {
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      margin-left: 6px;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      background: #0f9d58;
+    }
+
+    .preview {
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .hint {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 820px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <section class="head">
+      <h1>FV Loop Detector</h1>
+      <div class="subtitle">Upload a spirometry report image to classify as FV_LOOP, NOT_FV_LOOP, or TABLE.</div>
+    </section>
+
+    <section class="content">
+      <article class="card">
+        <form method="post" enctype="multipart/form-data">
+          <label class="label" for="image">Select Image</label>
+          <input id="image" name="image" type="file" accept="image/*" required>
+          <button type="submit">Run Prediction</button>
+        </form>
+
+        {% if error %}
+          <div class="error">{{ error }}</div>
+        {% endif %}
+      </article>
+
+      <article class="card">
+        {% if prediction %}
+          <div class="result">
+            Prediction: <span class="pill">{{ prediction }}</span><br>
+            Confidence: <strong>{{ '%.2f' | format(confidence * 100) }}%</strong>
+          </div>
+          {% if class_probs %}
+            <div style="margin-top: 14px; line-height: 1.8;">
+              <div style="font-weight: 700; margin-bottom: 6px;">All class probabilities</div>
+              {% for name, value in class_probs.items() %}
+                <div>{{ name }}: <strong>{{ '%.2f' | format(value * 100) }}%</strong></div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if image_url %}
+            <img src="{{ image_url }}" alt="Uploaded preview" class="preview">
+          {% endif %}
+        {% else %}
+          <p class="hint">No prediction yet. Upload an image and click Run Prediction.</p>
+        {% endif %}
+      </article>
+    </section>
+  </main>
+</body>
+</html>

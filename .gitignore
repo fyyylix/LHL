@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Copied ASPS/PyQt assets that are Git LFS pointers without local objects.
+ASPSpirometry-main/PyQt5/**/*.png
+ASPSpirometry-main/PyQt5/**/*.jpg
+ASPSpirometry-main/PyQt5/**/*.jpeg
+ASPSpirometry-main/PyQt5/**/*.gif
+ASPSpirometry-main/assets/*.png
+ASPSpirometry-main/assets/*.jpg
+ASPSpirometry-main/assets/*.jpeg

@@ -1,0 +1,73 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+
+# Runtime-generated extraction outputs, may contain confidential CGH data
+data/results/*
+!data/results/.gitkeep
+build/predicted_reports/*
+!build/predicted_reports/.gitkeep
+
+# Temporary review images generated for ground truth labelling (regenerate with
+# scripts/export_pages_for_ground_truth.py — not committed, ~46 MB)
+data/ground_truth/review_images/
+
+# Runtime result file types
+data/results/**/*.pdf
+data/results/**/*.png
+data/results/**/*.jpg
+data/results/**/*.jpeg
+data/results/**/*.csv
+data/results/**/*.json
+data/results/**/*.log
+
+# User-created layouts
+data/layouts/*.json
+!data/layouts/.gitkeep
+
+# Model artifacts
+src/mp_cgh/classification/fvl_detector_models/*
+!src/mp_cgh/classification/fvl_detector_models/.gitkeep
+src/mp_cgh/classification/fvl_models/*
+!src/mp_cgh/classification/fvl_models/.gitkeep
+src/mp_cgh/classification/fvl_detector_models/**/*.tar.gz
+src/mp_cgh/classification/fvl_models/**/*.tar.gz
+
+# Keep tracked project scaffolding
+!src/**/*.py
+!requirements.txt
+!README.md
+!docs/.gitkeep
+!config/.gitkeep

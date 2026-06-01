@@ -1,0 +1,590 @@
+{
+  "created_at": "2026-05-29T16:38:10",
+  "results_dir": "C:\\Users\\weibo\\MP_CGH\\data\\results\\2026 05 08 145516",
+  "ground_truth_path": "C:\\Users\\weibo\\MP_CGH\\data\\ground_truth\\ground_truth.csv",
+  "n_gt_cases": 54,
+  "n_batch_cases": 54,
+  "n_matched_cases": 54,
+  "overall_accuracy": 0.9206,
+  "per_metric": {
+    "FVC_PRE_Z_SCORE": {
+      "correct": 50,
+      "wrong": 4,
+      "missing": 0,
+      "skipped": 0,
+      "evaluated": 54,
+      "accuracy": 0.9259,
+      "missing_rate": 0.0,
+      "wrong_rate": 0.0741,
+      "tolerance": 0.015
+    },
+    "FEV1_PRE_Z_SCORE": {
+      "correct": 53,
+      "wrong": 1,
+      "missing": 0,
+      "skipped": 0,
+      "evaluated": 54,
+      "accuracy": 0.9815,
+      "missing_rate": 0.0,
+      "wrong_rate": 0.0185,
+      "tolerance": 0.015
+    },
+    "FEV1_FVC_PRE_Z_SCORE": {
+      "correct": 50,
+      "wrong": 4,
+      "missing": 0,
+      "skipped": 0,
+      "evaluated": 54,
+      "accuracy": 0.9259,
+      "missing_rate": 0.0,
+      "wrong_rate": 0.0741,
+      "tolerance": 0.015
+    },
+    "FVC_POST_Z_SCORE": {
+      "correct": 45,
+      "wrong": 1,
+      "missing": 1,
+      "skipped": 7,
+      "evaluated": 47,
+      "accuracy": 0.9574,
+      "missing_rate": 0.0213,
+      "wrong_rate": 0.0213,
+      "tolerance": 0.015
+    },
+    "FEV1_POST_Z_SCORE": {
+      "correct": 43,
+      "wrong": 3,
+      "missing": 1,
+      "skipped": 7,
+      "evaluated": 47,
+      "accuracy": 0.9149,
+      "missing_rate": 0.0213,
+      "wrong_rate": 0.0638,
+      "tolerance": 0.015
+    },
+    "FEV1_FVC_POST_Z_SCORE": {
+      "correct": 37,
+      "wrong": 9,
+      "missing": 1,
+      "skipped": 7,
+      "evaluated": 47,
+      "accuracy": 0.7872,
+      "missing_rate": 0.0213,
+      "wrong_rate": 0.1915,
+      "tolerance": 0.015
+    },
+    "FVC_POST_PERCENT_CHANGE": {
+      "correct": 42,
+      "wrong": 4,
+      "missing": 1,
+      "skipped": 7,
+      "evaluated": 47,
+      "accuracy": 0.8936,
+      "missing_rate": 0.0213,
+      "wrong_rate": 0.0851,
+      "tolerance": 0.1
+    },
+    "FEV1_POST_PERCENT_CHANGE": {
+      "correct": 46,
+      "wrong": 0,
+      "missing": 1,
+      "skipped": 7,
+      "evaluated": 47,
+      "accuracy": 0.9787,
+      "missing_rate": 0.0213,
+      "wrong_rate": 0.0,
+      "tolerance": 0.1
+    }
+  },
+  "per_case": {
+    "DEID_Case 1": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 3,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 10": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 11": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 12": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 13": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 14": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 15": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 16": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 17": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 18": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 19": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 2": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 20": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 21": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 22": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 23": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 24": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 25": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 26": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 27": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 28": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 29": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 3,
+      "wrong_count": 0,
+      "missing_count": 5,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 3": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 3,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 30": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 31": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 32": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 33": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 34": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 35": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 36": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 37": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 38": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 39": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 4": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 2,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 40": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 41": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 42": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 43": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 44": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 45": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 46": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 47": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 48": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 49": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 5": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 2,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 50": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 51": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 52": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 53": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 7,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 54": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 6,
+      "wrong_count": 2,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 6": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 3,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 7": {
+      "all_correct": false,
+      "found_in_batch": true,
+      "correct_count": 2,
+      "wrong_count": 1,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    },
+    "DEID_Case 8": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 8,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 0,
+      "evaluated_count": 8
+    },
+    "DEID_Case 9": {
+      "all_correct": true,
+      "found_in_batch": true,
+      "correct_count": 3,
+      "wrong_count": 0,
+      "missing_count": 0,
+      "skipped_count": 5,
+      "evaluated_count": 3
+    }
+  },
+  "regressions": null,
+  "report_csv": "C:\\Users\\weibo\\MP_CGH\\data\\results\\2026 05 08 145516\\evaluation_report.csv",
+  "summary_json": "C:\\Users\\weibo\\MP_CGH\\data\\results\\2026 05 08 145516\\evaluation_summary.json"
+}

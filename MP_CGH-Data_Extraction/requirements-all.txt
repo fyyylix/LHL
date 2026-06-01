@@ -1,0 +1,19 @@
+# All Python dependencies for MP_CGH, in one install.
+#
+#     pip install -r requirements-all.txt
+#
+# This aggregates the focused requirement files via -r includes, so the pinned
+# versions live in one place each and never drift. Install only a subset by using
+# the individual files instead (e.g. just core + OCR + ML to run the pipeline).
+#
+# NOTE: two things are NOT pip-installable and must be set up separately:
+#   1. Tesseract OCR engine (system binary) - pytesseract only wraps it.
+#      Put it on PATH or set TESSERACT_CMD. See README.
+#   2. The classifier checkpoint final_model.pth ->
+#      src/mp_cgh/classification/fvl_models/final_model.pth (gitignored).
+
+-r requirements.txt       # core: PyMuPDF, OpenCV, numpy, pandas, Pillow
+-r requirements-ocr.txt   # pytesseract (table-value OCR)
+-r requirements-ml.txt    # torch + torchvision (candidate classifier)
+-r requirements-ui.txt    # PySide6 (desktop UI)
+-r requirements-dev.txt   # ruff, black, pytest (development only)

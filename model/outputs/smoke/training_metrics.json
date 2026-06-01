@@ -1,0 +1,87 @@
+{
+  "config": {
+    "data_dir": "C:\\Users\\yiyan\\Downloads\\Image_Classifier\\model\\dataset",
+    "output_dir": "outputs\\smoke",
+    "architecture": "resnet18",
+    "image_size": 256,
+    "batch_size": 32,
+    "num_epochs": 1,
+    "learning_rate": 0.0003,
+    "fine_tune_lr": 3e-05,
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.05,
+    "dropout": 0.3,
+    "patience": 8,
+    "train_split": 0.8,
+    "seed": 42,
+    "num_workers": 0,
+    "use_balanced_sampler": true
+  },
+  "class_names": [
+    "fv_loop",
+    "not_fv_loop",
+    "table"
+  ],
+  "best_epoch": 1,
+  "history": {
+    "train_loss": [
+      1.095365029538987
+    ],
+    "val_loss": [
+      1.161591995721576
+    ],
+    "train_acc": [
+      0.4161849710982659
+    ],
+    "val_acc": [
+      0.1724137931034483
+    ],
+    "train_f1": [
+      0.3168678196673717
+    ],
+    "val_f1": [
+      0.15420466058763932
+    ]
+  },
+  "best_validation_metrics": {
+    "total": 87,
+    "loss": 1.161591995721576,
+    "accuracy": 0.1724137931034483,
+    "macro_precision": 0.3775100401606426,
+    "macro_recall": 0.3763440860215053,
+    "macro_f1": 0.15420466058763932,
+    "balanced_accuracy": 0.3763440860215053,
+    "per_class_precision": [
+      1.0,
+      0.0,
+      0.13253012048192772
+    ],
+    "per_class_recall": [
+      0.12903225806451613,
+      0.0,
+      1.0
+    ],
+    "per_class_f1": [
+      0.2285714285714286,
+      0.0,
+      0.23404255319148937
+    ],
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        27
+      ],
+      [
+        0,
+        0,
+        45
+      ],
+      [
+        0,
+        0,
+        11
+      ]
+    ]
+  }
+}

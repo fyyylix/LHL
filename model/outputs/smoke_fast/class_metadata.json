@@ -1,0 +1,17 @@
+{
+  "class_names": [
+    "fv_loop",
+    "not_fv_loop",
+    "table"
+  ],
+  "class_to_idx": {
+    "fv_loop": 0,
+    "not_fv_loop": 1,
+    "table": 2
+  },
+  "architecture": "resnet18",
+  "image_size": 256,
+  "dropout": 0.3,
+  "best_epoch": 1,
+  "best_macro_f1": 0.15420466058763932
+}
