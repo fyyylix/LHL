@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.pages.reports_page import ReportsPage
+from ui.pages.review_page import ReviewPage
 from ui.pages.settings_page import SettingsPage
 from ui.pages.upload_page import UploadPage
 from ui.pages.utilities_page import UtilitiesPage
@@ -133,6 +134,13 @@ class MainWindow(QMainWindow):
         )
         layout.addWidget(
             self._create_nav_button(
+                "Review Crops",
+                "review",
+                self._make_nav_icon("review"),
+            )
+        )
+        layout.addWidget(
+            self._create_nav_button(
                 "Generated Reports",
                 "reports",
                 self._make_nav_icon("reports"),
@@ -209,6 +217,8 @@ class MainWindow(QMainWindow):
 
         if icon_name == "upload":
             self._draw_upload_icon(painter)
+        elif icon_name == "review":
+            self._draw_review_icon(painter, color)
         elif icon_name == "reports":
             self._draw_reports_icon(painter, color)
         elif icon_name == "utilities":
@@ -229,6 +239,13 @@ class MainWindow(QMainWindow):
         painter.drawLine(QPointF(24, 12), QPointF(31, 19))
         painter.drawLine(QPointF(15, 32), QPointF(15, 29))
         painter.drawLine(QPointF(33, 32), QPointF(33, 29))
+
+    def _draw_review_icon(self, painter: QPainter, color: QColor) -> None:
+        """Draw the review navigation icon (magnifier over a checkmark)."""
+        painter.drawEllipse(QPointF(21, 21), 9, 9)
+        painter.drawLine(QPointF(28, 28), QPointF(37, 37))
+        painter.drawLine(QPointF(17, 21), QPointF(20, 24))
+        painter.drawLine(QPointF(20, 24), QPointF(26, 17))
 
     def _draw_reports_icon(self, painter: QPainter, color: QColor) -> None:
         """Draw the reports navigation icon."""
@@ -317,11 +334,21 @@ class MainWindow(QMainWindow):
     def _build_pages(self) -> QStackedWidget:
         """Create the stacked content pages."""
         stacked_widget = QStackedWidget()
-        stacked_widget.addWidget(UploadPage())
-        stacked_widget.addWidget(ReportsPage())
-        stacked_widget.addWidget(UtilitiesPage())
-        stacked_widget.addWidget(SettingsPage())
+        self._upload_page = UploadPage()
+        self._review_page = ReviewPage()
+        self._upload_page.review_requested.connect(self._open_review)
+        self._review_page.case_finalized.connect(self._upload_page.apply_finalized_case)
+        stacked_widget.addWidget(self._upload_page)   # 0
+        stacked_widget.addWidget(ReportsPage())       # 1
+        stacked_widget.addWidget(UtilitiesPage())     # 2
+        stacked_widget.addWidget(SettingsPage())      # 3
+        stacked_widget.addWidget(self._review_page)   # 4
         return stacked_widget
+
+    def _open_review(self, cases: list) -> None:
+        """Receive cases needing review from the upload page and switch to Review."""
+        self._review_page.set_cases(cases)
+        self._set_active_page("review")
 
     def _confirm_logout(self) -> None:
         """Ask for confirmation before logging out."""
@@ -497,6 +524,7 @@ class MainWindow(QMainWindow):
             "reports": 1,
             "utilities": 2,
             "settings": 3,
+            "review": 4,
         }
         target_key = page_key if page_key in page_map else "upload"
         target_index = page_map[target_key]

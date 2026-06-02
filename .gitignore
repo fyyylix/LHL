@@ -2,6 +2,14 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Local virtual environment
+.venv/
+venv/
+
+# Model checkpoints (large binaries; provided locally, not committed)
+*.pth
+*.pth.tar
+
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

@@ -522,8 +522,7 @@ def extract_candidates_from_case(
 if __name__ == "__main__":
     test_result = extract_candidates_from_case(
         case_dir=Path(
-            r"C:\Users\weibo\MP_CGH\MP_CGH\data\results"
-            r"\2026 05 06 173825\spiro_alt_unlocked"
+            r"C:\Users\User\MP_CGH\data\results\2026 05 12 153417\DEID_FV 1"
         )
     )
     print(json.dumps(test_result, indent=2, ensure_ascii=False))

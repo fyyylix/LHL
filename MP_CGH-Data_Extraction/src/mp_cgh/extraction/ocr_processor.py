@@ -49,7 +49,8 @@ COMMON_ROW_SPECS = [
     {
         "canonical": "FVC",
         "display": "FVC",
-        "aliases": ["FVC"],
+        # "FYC"/"FVG"/"FYG" are common OCR misreads of FVC (V->Y, C->G).
+        "aliases": ["FVC", "FYC", "FVG", "FYG"],
     },
     {
         "canonical": "FEV1",

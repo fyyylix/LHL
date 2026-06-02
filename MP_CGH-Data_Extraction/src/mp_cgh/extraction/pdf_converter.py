@@ -299,7 +299,7 @@ def convert_pdf_to_images(
 if __name__ == "__main__":
     test_result = convert_pdf_to_images(
         # pdf_path=Path(r"C:\Users\weibo\Downloads\All_Cases\DEID_Case 25.pdf"),
-        pdf_path=Path(r"C:\Users\weibo\Downloads\spiro_alt_unlocked.pdf"),
+        pdf_path=Path(r"C:\Users\User\Downloads\FV_Loop_Set\DEID_FV 1.pdf"),
         dpi=300,
     )
     print(json.dumps(test_result, indent=2, ensure_ascii=False))

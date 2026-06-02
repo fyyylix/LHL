@@ -5,7 +5,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QThread, Qt, QUrl, Signal
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QBrush, QDesktopServices, QPen
 from PySide6.QtWidgets import (
     QComboBox,
@@ -29,7 +29,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from services.pipeline_runner import run_airvital_pipeline
+from services import layout_templates
+from ui.workers import AnalyzeWorker, ExtractionWorker, FinalizeWorker
 
 
 class SelectionOutlineDelegate(QStyledItemDelegate):
@@ -64,44 +65,24 @@ class SelectionOutlineDelegate(QStyledItemDelegate):
         painter.restore()
 
 
-class PipelineWorker(QThread):
-    """Run the AirVital pipeline outside the UI thread."""
-
-    progress_changed = Signal(str, int)
-    file_status_changed = Signal(str, str)
-    pipeline_finished = Signal(dict)
-    pipeline_failed = Signal(str)
-
-    def __init__(self, pdf_paths: list[Path], batch_name: str) -> None:
-        super().__init__()
-        self._pdf_paths = pdf_paths
-        self._batch_name = batch_name
-
-    def run(self) -> None:
-        try:
-            result = run_airvital_pipeline(
-                pdf_paths=self._pdf_paths,
-                batch_name=self._batch_name,
-                progress_callback=self.progress_changed.emit,
-                file_status_callback=self.file_status_changed.emit,
-            )
-        except Exception as exc:
-            self.pipeline_failed.emit(str(exc))
-            return
-
-        self.pipeline_finished.emit(result)
-
-
 class UploadPage(QWidget):
     """UI for managing PDF batches and extraction pipeline runs."""
+
+    # Emitted with the list of cases that need human crop review (Stage B).
+    review_requested = Signal(list)
 
     def __init__(self) -> None:
         """Initialize the upload page widgets."""
         super().__init__()
         self._progress_animation = QPropertyAnimation(self)
         self._batches = self._create_mock_batches()
-        self._pipeline_worker: PipelineWorker | None = None
+        self._pipeline_worker: ExtractionWorker | None = None
+        self._finalize_worker: FinalizeWorker | None = None
+        self._analyze_worker: AnalyzeWorker | None = None
         self._running_batch_index: int | None = None
+        self._analyze_batch_index: int | None = None
+        self._analyze_results: list[dict] = []
+        self._review_cases: list[dict] = []
         self._is_file_view = False
         self._select_mode = False
         self._current_batch_index = 0
@@ -177,7 +158,7 @@ class UploadPage(QWidget):
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(12)
 
-        self._back_button = QPushButton("Back to Batches")
+        self._back_button = QPushButton("←  Back to Batches")
         self._back_button.setProperty("buttonRole", "secondary")
         self._back_button.clicked.connect(self._show_batch_view_with_transition)
 
@@ -265,8 +246,17 @@ class UploadPage(QWidget):
         header_row.addWidget(self._panel_title_label)
         header_row.addStretch(1)
 
+        self._empty_state_label = QLabel(
+            'No batches yet.\n\nClick "New Batch" to upload PDFs and start.'
+        )
+        self._empty_state_label.setObjectName("emptyStateTitle")
+        self._empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._empty_state_label.setWordWrap(True)
+        self._empty_state_label.setVisible(False)
+
         layout.addLayout(header_row)
         layout.addWidget(self._table, 1)
+        layout.addWidget(self._empty_state_label, 1)
 
         return panel
 
@@ -304,6 +294,16 @@ class UploadPage(QWidget):
 
         self._run_pipeline_button = QPushButton("Run Pipeline")
         self._run_pipeline_button.clicked.connect(self._run_selected_batch_pipeline)
+
+        self._template_button = QPushButton("Apply Template  ▾")
+        self._template_button.setProperty("buttonRole", "secondary")
+        self._template_menu = QMenu(self._template_button)
+        self._template_menu.aboutToShow.connect(self._populate_template_menu)
+        self._template_button.setMenu(self._template_menu)
+
+        self._template_label = QLabel("Template: Auto")
+        self._template_label.setObjectName("detailText")
+        self._template_label.setWordWrap(True)
 
         self._open_report_button = QPushButton("Open Report PDF")
         self._open_report_button.setProperty("buttonRole", "secondary")
@@ -348,13 +348,19 @@ class UploadPage(QWidget):
         layout.addWidget(status_title_label)
         layout.addWidget(self._status_label)
         layout.addWidget(self._run_pipeline_button)
+        layout.addWidget(self._template_button)
+        layout.addWidget(self._template_label)
+        layout.addWidget(self._view_files_button)
         layout.addWidget(self._open_report_button)
         layout.addWidget(self._download_report_button)
         layout.addStretch(1)
-        layout.addLayout(priority_row)
-        layout.addWidget(self._stop_button)
-        layout.addWidget(self._view_files_button)
         layout.addWidget(self._remove_button)
+
+        # Mock priority/pause/stop controls are intentionally not shown (kept as inert
+        # widgets so existing enable/visibility logic has valid references).
+        self._push_up_button.setVisible(False)
+        self._pause_button.setVisible(False)
+        self._stop_button.setVisible(False)
 
         return panel
 
@@ -370,6 +376,7 @@ class UploadPage(QWidget):
             self._is_file_view = False
             self._table.clearSelection()
             self._title_label.setText("Upload PDFs")
+            self._add_file_button.setText("New Batch")
             self._panel_title_label.setText("Batch Queue")
             self._progress_title_label.setText("Batch Progress")
             self._selected_title_label.setText("Selected Batch")
@@ -410,6 +417,10 @@ class UploadPage(QWidget):
             self._is_rebuilding_table = False
             self._table.blockSignals(previous_signal_state)
 
+        has_batches = bool(self._batches)
+        self._empty_state_label.setVisible(not has_batches)
+        self._table.setVisible(has_batches)
+
         if self._visible_batch_indexes:
             row_to_select = 0
             if self._current_batch_index in self._visible_batch_indexes:
@@ -418,7 +429,9 @@ class UploadPage(QWidget):
                 )
             self._table.selectRow(row_to_select)
         else:
-            self._clear_progress("No batch selected")
+            self._clear_progress(
+                "No batch selected" if has_batches else "No batches yet"
+            )
         self._update_batch_action_buttons()
 
     def _show_batch_view_with_transition(self) -> None:
@@ -443,7 +456,10 @@ class UploadPage(QWidget):
             self._current_batch_index = batch_index
             batch = self._batches[batch_index]
 
-            self._title_label.setText(self._batch_display_name(batch))
+            self._empty_state_label.setVisible(False)
+            self._table.setVisible(True)
+            self._title_label.setText(f"Batches  ›  {self._batch_display_name(batch)}")
+            self._add_file_button.setText("Add to This Batch")
             self._panel_title_label.setText("Files in Batch")
             self._progress_title_label.setText("File Progress")
             self._selected_title_label.setText("Selected File")
@@ -598,6 +614,8 @@ class UploadPage(QWidget):
             return QBrush(QColor("#fff5cf"))
         if status in {"Preparing", "Extracting", "Classifying"}:
             return QBrush(QColor("#fff5cf"))
+        if status == "Awaiting Review":
+            return QBrush(QColor("#efe7ff"))
         if status == "Paused":
             return QBrush(QColor("#eef1ff"))
         if status in {"Stopped", "Failed"}:
@@ -807,8 +825,9 @@ class UploadPage(QWidget):
         selected_file_row = self._selected_file_row()
 
         self._view_files_button.setVisible(show_batch_actions)
-        self._push_up_button.setVisible(not self._select_mode)
         self._run_pipeline_button.setVisible(show_batch_actions)
+        self._template_button.setVisible(show_batch_actions)
+        self._template_label.setVisible(show_batch_actions)
         self._open_report_button.setVisible(show_batch_actions)
         self._download_report_button.setVisible(show_batch_actions)
         self._remove_button.setVisible(True)
@@ -830,6 +849,8 @@ class UploadPage(QWidget):
         self._download_report_button.setEnabled(
             has_single_batch and has_report_pdf and not is_running
         )
+        self._template_button.setEnabled(has_single_batch and not is_running)
+        self._update_template_label()
 
         if self._is_file_view:
             self._push_up_button.setEnabled(
@@ -845,13 +866,11 @@ class UploadPage(QWidget):
                 and selected_index > 0
             )
 
-        selected_status = self._selected_batch_status()
-        show_processing_actions = show_batch_actions and selected_status == "Processing"
         self._remove_button.setEnabled(not is_running)
-        self._pause_button.setVisible(show_processing_actions)
-        self._stop_button.setVisible(show_processing_actions)
-        self._pause_button.setEnabled(show_processing_actions and not is_running)
-        self._stop_button.setEnabled(show_processing_actions and not is_running)
+        # Mock priority/pause/stop controls stay hidden (see _build_progress_panel).
+        self._push_up_button.setVisible(False)
+        self._pause_button.setVisible(False)
+        self._stop_button.setVisible(False)
 
     def _selected_file_row(self) -> int | None:
         """Return the selected file row if exactly one file is selected."""
@@ -1094,11 +1113,15 @@ class UploadPage(QWidget):
         self._running_batch_index = batch_index
         self._refresh_pipeline_view(batch_index)
 
-        worker = PipelineWorker(pdf_paths, self._batch_display_name(batch))
+        worker = ExtractionWorker(
+            pdf_paths,
+            self._batch_display_name(batch),
+            template_name=batch.get("template_name"),
+        )
         worker.progress_changed.connect(self._handle_pipeline_progress)
         worker.file_status_changed.connect(self._handle_file_status)
-        worker.pipeline_finished.connect(self._handle_pipeline_finished)
-        worker.pipeline_failed.connect(self._handle_pipeline_failed)
+        worker.extraction_ready.connect(self._handle_extraction_ready)
+        worker.extraction_failed.connect(self._handle_pipeline_failed)
         worker.finished.connect(self._finish_pipeline_worker)
         self._pipeline_worker = worker
         worker.start()
@@ -1165,39 +1188,189 @@ class UploadPage(QWidget):
             batch["message"] = "Processing files"
         self._refresh_pipeline_view(batch_index)
 
-    def _handle_pipeline_finished(self, result: dict) -> None:
-        """Mark the running batch from the completed pipeline summary."""
+    def _handle_extraction_ready(self, result: dict) -> None:
+        """Stage A done: auto-finalize template matches, route the rest to Review."""
         batch_index = self._running_batch_index
         if batch_index is None or batch_index >= len(self._batches):
             return
 
         batch = self._batches[batch_index]
-        batch["result"] = result
-        batch["summary_path"] = result.get("summary_path")
-        batch["output_dir"] = result.get("output_dir")
-        batch["report_pdf"] = result.get("report_pdf")
+        batch["output_dir"] = result.get("batch_root")
+        batch["extraction"] = result
 
-        for case in result.get("cases", []):
-            status = (
-                "Completed"
-                if case.get("status") in {"completed", "partial"}
-                else "Failed"
-            )
-            source_pdf = str(case.get("source_pdf", ""))
-            if source_pdf:
-                self._set_file_status(batch_index, source_pdf, status)
+        cases = result.get("cases", [])
+        failed = [c for c in cases if c.get("resolution") == "failed"]
+        crop_cases = [c for c in cases if c.get("resolution") == "needs_review"]
+        resolved = [c for c in cases if c.get("resolution") in ("template", "model")]
 
-        batch_status = self._status_for_files(batch["files"])
-        if batch_status == "Waiting":
-            batch_status = "Completed"
-        batch["status"] = batch_status
-        batch["message"] = (
-            "Completed"
-            if result.get("status") == "completed"
-            else "Completed with warnings"
-        )
-        batch["progress"] = 100
+        for case in failed:
+            self._set_file_status(batch_index, str(case.get("source_pdf", "")), "Failed")
+        for case in crop_cases:
+            case["review_phase"] = "crop"
+            self._set_file_status(batch_index, str(case.get("source_pdf", "")), "Awaiting Review")
+
+        self._review_cases = list(crop_cases)
+        self._analyze_batch_index = batch_index
+        self._analyze_results = []
+
+        if resolved:
+            # Crop is resolved; OCR each to check confidence before finalizing.
+            batch["message"] = f"Analyzing {len(resolved)} case(s)…"
+            batch["progress"] = 90
+            jobs = [
+                {
+                    "case": case,
+                    "selected_table": case.get("selected_table"),
+                    "selected_fvl": case.get("selected_fvl"),
+                }
+                for case in resolved
+            ]
+            worker = AnalyzeWorker(jobs)
+            worker.analyzed.connect(self._on_batch_analyzed)
+            worker.all_done.connect(self._on_batch_analyze_done)
+            worker.finished.connect(self._release_analyze_worker)
+            self._analyze_worker = worker
+            worker.start()
+        else:
+            self._dispatch_after_analysis(batch_index)
         self._refresh_pipeline_view(batch_index)
+
+    def _on_batch_analyzed(self, analysis: dict) -> None:
+        self._analyze_results.append(analysis)
+
+    def _on_batch_analyze_done(self) -> None:
+        batch_index = self._analyze_batch_index
+        if batch_index is None or batch_index >= len(self._batches):
+            return
+        low = [a for a in self._analyze_results if a.get("low_confidence")]
+        high = [a for a in self._analyze_results if not a.get("low_confidence")]
+
+        for analysis in low:
+            analysis["review_phase"] = "values"
+            self._set_file_status(
+                batch_index, str(analysis.get("source_pdf", "")), "Awaiting Review"
+            )
+        self._review_cases.extend(low)
+
+        if high:
+            jobs = [
+                {
+                    "case": analysis,
+                    "selected_table": analysis.get("selected_table"),
+                    "selected_fvl": analysis.get("selected_fvl"),
+                    "important_values": analysis.get("important_values"),
+                }
+                for analysis in high
+            ]
+            self._start_finalize_jobs(batch_index, jobs)
+
+        self._dispatch_after_analysis(batch_index)
+
+    def _dispatch_after_analysis(self, batch_index: int) -> None:
+        if batch_index >= len(self._batches):
+            return
+        batch = self._batches[batch_index]
+        if self._review_cases:
+            self.review_requested.emit(list(self._review_cases))
+            batch["message"] = f"{len(self._review_cases)} to review"
+            batch["progress"] = 90
+        else:
+            batch["message"] = "Completed"
+            batch["progress"] = 100
+        batch["status"] = self._status_for_files(batch["files"]) if batch["files"] else "Completed"
+        self._refresh_pipeline_view(batch_index)
+
+    def _start_finalize_jobs(self, batch_index: int, jobs: list[dict]) -> None:
+        """Finalize cases (template/high-confidence) in the background, no review needed."""
+        worker = FinalizeWorker(jobs)
+        worker.case_done.connect(
+            lambda result, idx=batch_index: self._handle_auto_case_done(idx, result)
+        )
+        worker.finished.connect(self._release_finalize_worker)
+        self._finalize_worker = worker
+        worker.start()
+
+    def _release_analyze_worker(self) -> None:
+        if self._analyze_worker is not None:
+            self._analyze_worker.deleteLater()
+            self._analyze_worker = None
+
+    def _populate_template_menu(self) -> None:
+        """Rebuild the Apply-Template menu from the saved layout templates."""
+        self._template_menu.clear()
+        auto_action = self._template_menu.addAction("Auto (match / model)")
+        auto_action.triggered.connect(lambda: self._set_batch_template(None))
+        templates = layout_templates.load_templates()
+        if templates:
+            self._template_menu.addSeparator()
+        for template in templates:
+            name = str(template.get("name", ""))
+            action = self._template_menu.addAction(name)
+            action.triggered.connect(
+                lambda _checked=False, chosen=name: self._set_batch_template(chosen)
+            )
+
+    def _set_batch_template(self, template_name: str | None) -> None:
+        batch_index = self._selected_batch_index()
+        if batch_index is None:
+            return
+        self._batches[batch_index]["template_name"] = template_name
+        self._update_template_label()
+
+    def _update_template_label(self) -> None:
+        batch_index = self._selected_batch_index()
+        name = None
+        if batch_index is not None:
+            name = self._batches[batch_index].get("template_name")
+        self._template_label.setText(f"Template: {name or 'Auto'}")
+
+    def _handle_auto_case_done(self, batch_index: int, result: dict) -> None:
+        """Update a template-matched case after its background finalize completes."""
+        if batch_index >= len(self._batches):
+            return
+        status = (
+            "Completed" if result.get("status") in {"completed", "partial"} else "Failed"
+        )
+        self._set_file_status(batch_index, str(result.get("source_pdf", "")), status)
+        batch = self._batches[batch_index]
+        report = (result.get("outputs") or {}).get("report_pdf")
+        if report:
+            batch["report_pdf"] = report
+        batch["status"] = self._status_for_files(batch["files"])
+        self._refresh_pipeline_view(batch_index)
+
+    def _release_finalize_worker(self) -> None:
+        if self._finalize_worker is not None:
+            self._finalize_worker.deleteLater()
+            self._finalize_worker = None
+
+    def apply_finalized_case(self, result: dict) -> None:
+        """Update a file's status after it is finalized on the Review page.
+
+        Matches the finalized case back to its file by source PDF path so the batch no
+        longer shows 'Awaiting Review' once the user has reviewed it.
+        """
+        source_pdf = str(result.get("source_pdf", ""))
+        if not source_pdf:
+            return
+        target = Path(source_pdf)
+        status = (
+            "Completed" if result.get("status") in {"completed", "partial"} else "Failed"
+        )
+        report = (result.get("outputs") or {}).get("report_pdf")
+
+        for batch_index, batch in enumerate(self._batches):
+            for file_info in batch["files"]:
+                raw_path = str(file_info.get("path", ""))
+                if raw_path and self._same_path(Path(raw_path), target):
+                    file_info["status"] = status
+                    if report:
+                        file_info["report_pdf"] = report
+                        batch["report_pdf"] = report
+                    batch["status"] = self._status_for_files(batch["files"])
+                    if self._is_valid_batch_index(batch_index):
+                        self._refresh_pipeline_view(batch_index)
+                    return
 
     def _handle_pipeline_failed(self, error_message: str) -> None:
         """Mark the running batch as failed and show a concise reason."""
@@ -1347,29 +1520,20 @@ class UploadPage(QWidget):
         return file_infos
 
     def _target_batch_index_for_add(self) -> int | None:
-        """Return the selected or open batch index for adding files."""
-        if not self._batches:
-            return self._create_upload_batch()
+        """Choose where uploaded files go.
 
-        batch_index = self._current_batch_index
-        if not self._is_file_view:
-            selected_rows = self._table.selectionModel().selectedRows()
-            if selected_rows:
-                selected_batch_index = self._batch_index_for_table_row(
-                    selected_rows[0].row()
-                )
-                if selected_batch_index is not None:
-                    batch_index = selected_batch_index
-
-        if 0 <= batch_index < len(self._batches):
-            return batch_index
-
-        return 0
+        From inside a batch (file view) the files are added to that batch. From the batch
+        list, every upload creates a NEW batch -- uploads never silently append to an
+        existing batch.
+        """
+        if self._is_file_view and self._is_valid_batch_index(self._current_batch_index):
+            return self._current_batch_index
+        return self._create_upload_batch()
 
     def _create_upload_batch(self) -> int:
         """Create a real upload batch and return its index."""
         batch = {
-            "name": f"Upload Batch {datetime.now().strftime('%H%M%S')}",
+            "name": f"Upload {datetime.now().strftime('%H:%M')}",
             "date": date.today().isoformat(),
             "status": "Waiting",
             "message": "Ready",
@@ -1489,14 +1653,16 @@ class UploadPage(QWidget):
         if not files:
             return "Waiting"
         statuses = {str(file_info["status"]) for file_info in files}
-        if "Failed" in statuses:
-            return "Failed"
         if statuses == {"Completed"}:
             return "Completed"
+        if "Awaiting Review" in statuses:
+            return "Awaiting Review"
         if statuses.intersection(
             {"Preparing", "Processing", "Extracting", "Classifying"}
         ):
             return "Processing"
+        if "Failed" in statuses and statuses <= {"Failed", "Completed"}:
+            return "Failed"
         if "Completed" in statuses:
             return "Processing"
         return "Waiting"
